@@ -1,6 +1,7 @@
 .tts-cache/
 __pycache__/
 *.mp4
+*.wav
+*.mp3
 previews/
-
 .env

@@ -114,6 +114,18 @@ def synthesize(texts, voice, rate, style=None, lang="ar"):
                                               ffmpeg=ff, lang=lang,
                                               keep=CACHE / f"full_{tts_key(chr(10).join(ordered), voice, rate)}.wav")
             print(f"    split into {n} lines", flush=True)
+    elif jobs and voice.startswith("voicetut:"):
+        # Local Egyptian model on the GPU, run from its own Python env.
+        import os
+        py = os.environ.get("VOICETUT_PYTHON", str(Path.home() / ".venvs/tts/Scripts/python.exe"))
+        model = os.environ.get("VOICETUT_MODEL", str(Path.home() / ".cache/voicetut"))
+        spec = CACHE / "voicetut_jobs.json"
+        spec.write_text(json.dumps({"model": model, "speaker": voice.split(":", 1)[1],
+                                    "jobs": [{"text": t, "out": str(mp3)} for t, mp3, _ in jobs]},
+                                   ensure_ascii=False), encoding="utf-8")
+        print(f"  narration (VoiceTut): generating {len(jobs)} lines ...", flush=True)
+        subprocess.run([py, str(HERE / "voicetut_batch.py"), str(spec)], check=True)
+        ff = ffmpeg_exe()
     elif jobs:
         print(f"  narration: generating {len(jobs)} lines ...", flush=True)
         asyncio.run(run())
