@@ -1,3 +1,5 @@
+![Whiteboard Lesson](docs/banner.jpg)
+
 # Whiteboard Lesson — Claude Skill
 
 <div dir="rtl">
